@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--ink:#10233f;--soft:#4a5b73;--line:#c5d0dc;--sun:#f2a900;--cell:#17355f}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1728;--ink:#eaf1fa;--soft:#a9b8cc;--line:#2b3d58;--cell:#24497d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:0 20px 64px}
+.panel{height:120px;background:var(--cell);background-image:linear-gradient(var(--bg) 3px,transparent 3px),linear-gradient(90deg,var(--bg) 3px,transparent 3px);background-size:100% 40px,64px 100%;border-bottom:6px solid var(--sun)}
+h1{font-size:clamp(2.4rem,8vw,4.5rem);font-stretch:125%;line-height:1.05;margin:40px 0 12px}
+p{max-width:65ch;color:var(--soft)}
+a{color:var(--ink);text-decoration-color:var(--sun);text-decoration-thickness:3px;text-underline-offset:4px}
+nav a{margin-right:20px}
+h2{margin:56px 0 12px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);padding:4px 14px;margin:0 6px 8px 0;cursor:pointer}
+button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#10233f}
+article{border-top:1px solid var(--line);padding:24px 0;display:flex;flex-wrap:wrap;gap:24px}
+article div{flex:1 1 340px}
+article img{flex:0 1 300px;max-width:100%;align-self:start}
+h3{margin:0;font-size:1.35rem}
+small{color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="panel" aria-hidden="true"></div>
+<main>
+<h1 id="name"></h1>
+<p id="intro"></p>
+<nav id="contact"></nav>
+<h2>Projects</h2>
+<div id="filters"></div>
+<div id="list"></div>
+</main>
+<script src="projects.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,parent)=>{const e=document.createElement(tag);if(text)e.textContent=text;parent.appendChild(e);return e};
+$("name").textContent=ME.name;$("intro").textContent=ME.intro;document.title=ME.name+" | Portfolio";
+[["Email",ME.email&&"mailto:"+ME.email],["LinkedIn",ME.linkedin],["Résumé",ME.resume]].forEach(([t,u])=>{if(u)el("a",t,$("contact")).href=u});
+function show(tag){
+  $("list").textContent="";
+  PROJECTS.filter(p=>tag==="All"||p.tags.includes(tag)).forEach(p=>{
+    const a=el("article","",$("list")),d=el("div","",a);
+    el("h3",p.title,d);
+    el("small",[p.status,p.tags.join(", ")].filter(Boolean).join(". "),d);
+    el("p",p.text,d);
+    if(p.link)el("a","View project",d).href=p.link;
+    if(p.image){const i=el("img","",a);i.src=p.image;i.alt=p.title}
+  });
+  [...$("filters").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===tag));
+}
+["All",...new Set(PROJECTS.flatMap(p=>p.tags))].forEach(t=>el("button",t,$("filters")).onclick=()=>show(t));
+show("All");
+</script>
+</body>
+</html>
